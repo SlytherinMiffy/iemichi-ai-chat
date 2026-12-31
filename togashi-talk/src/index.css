@@ -1,0 +1,30 @@
+:root {
+  --ink: #202c2e;
+  --muted-ink: #536260;
+  --paper: #fbf8f2;
+  --paper-warm: #f4eee3;
+  --linen: #f0ede5;
+  --line: #ded9ce;
+  --accent: #285950;
+  --accent-deep: #21463f;
+  --accent-soft: #e0ebe6;
+  --link: #315461;
+  --panel-radius: 12px;
+  --control-radius: 7px;
+  --gothic: 'Hiragino Sans', 'Yu Gothic', 'Noto Sans JP', Meiryo, sans-serif;
+  --mincho: 'Yu Mincho', 'Hiragino Mincho ProN', 'Noto Serif JP', 'MS PMincho', serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--gothic);
+  background: #151e25;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  min-height: 100dvh;
+  overflow: hidden;
+}
+
+button, input, textarea { font-family: inherit; }

@@ -1,0 +1,314 @@
+/* 色は加賀の金箔・臙脂・藍と、墨・胡粉から取る。 */
+.quest {
+  --sumi: #241a1f;
+  --gofun: #f6f3ea;
+  --urushi: #2b1620;
+  --kin: #dbb86c;
+  --kin-light: #f3dda2;
+  --kin-line: #8a6424;
+  --enji: #8e2a3f;
+  --enji-deep: #5a1626;
+  --enji-dark: #33101b;
+  --ai: #16344f;
+  --ai-mid: #1f4a70;
+  --ink: var(--sumi);
+  --muted-ink: #5d4b4a;
+  --accent: var(--enji);
+  --accent-deep: var(--enji-deep);
+  --accent-soft: #f0e2cc;
+  --control-radius: 3px;
+  --panel-radius: 4px;
+  position: relative;
+  width: var(--app-width);
+  margin: 0 auto max(14px, env(safe-area-inset-bottom));
+  flex: 1;
+  min-height: 0;
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  word-break: auto-phrase;
+}
+.phrase { display: inline-block; text-wrap: balance; }
+
+main.quest :focus-visible { outline: 3px solid var(--gofun); outline-offset: 0; box-shadow: 0 0 0 6px var(--sumi); }
+.quest-defs { position: absolute; }
+.quest-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.quest-page-heading {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 68px;
+  padding: 6px 2px;
+  color: var(--shell-text);
+}
+.quest-title { min-width: 0; display: flex; align-items: baseline; gap: 0 16px; }
+.quest-page-heading h1 { flex: none; font: 600 clamp(1.25rem, 2.2vw, 1.72rem)/1.35 var(--mincho); letter-spacing: .04em; }
+main.quest .quest-page-heading h1:focus { outline: none; box-shadow: none; }
+.quest-player { min-width: 0; max-width: 100%; overflow: hidden; color: var(--shell-muted); font-size: .88rem; text-overflow: ellipsis; white-space: nowrap; }
+.quest-heading-buttons { flex: none; display: flex; gap: 8px; }
+.quest-page-heading .quiet-button { padding-inline: 16px; border-color: #56676f; background: transparent; color: var(--shell-text); }
+.quest-page-heading .quiet-button:hover { background: #29373f; }
+.quest iframe { display: block; width: 100%; height: 100%; flex: 1; min-height: 0; border: 2px solid var(--kin-line); }
+
+/* 色紙形に縦書きした題字 */
+.quest-plate {
+  writing-mode: vertical-rl;
+  padding: .55em .34em;
+  border: 1px solid var(--kin-line);
+  outline: .1em solid var(--gofun);
+  background: var(--gofun);
+  color: var(--sumi);
+  font-family: var(--mincho);
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: .08em;
+  white-space: nowrap;
+}
+.quest-plate rt { letter-spacing: 0; }
+
+.kinun { display: block; overflow: visible; pointer-events: none; }
+.kinun path { transform: scale(var(--kumo, 1)); }
+.kinun--left path { transform: scale(calc(var(--kumo, 1) * -1), var(--kumo, 1)); }
+
+.mon { display: block; width: 100%; height: 100%; }
+.mon-ground { fill: var(--mon-ground, var(--gofun)); }
+.mon-cut { fill: none; stroke: var(--mon-ground, var(--gofun)); stroke-width: 2.4; }
+.mon-tassel { fill: var(--enji); }
+
+.moon { display: block; aspect-ratio: 1; overflow: visible; }
+.moon-half { fill: var(--moon, #f2deb0); }
+.moon-blade { fill: var(--gofun); }
+.moon.is-cut .moon-upper { transform: translate(15px, -1.5px); }
+.moon.is-cut .moon-lower { transform: translate(-15px, 1.5px); }
+
+.quest-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.game-btn {
+  min-height: 46px;
+  padding: 6px 18px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--ink);
+  font-size: .94rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.game-btn:hover { background: #241a1f1f; }
+.game-btn.primary { min-width: 108px; background: var(--sumi); border-color: var(--sumi); color: var(--kin-light); }
+.game-btn.primary:hover { background: var(--enji-deep); border-color: var(--enji-deep); }
+.game-btn.on-dark { color: var(--kin-light); }
+.game-btn.on-dark:hover { background: #f3dda224; }
+.game-btn.on-dark.primary { background: var(--kin); border-color: var(--kin); color: var(--sumi); }
+.game-btn.on-dark.primary:hover { background: var(--kin-light); border-color: var(--kin-light); }
+
+/* ゲーム選択：三曲一隻の屏風。扇は互い違いに折れ、選ぶと手前に開く。 */
+@property --slant {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+.quest-picker { flex: 1; min-height: 0; display: grid; grid-template-rows: minmax(min-content, 1fr); overflow-y: auto; overscroll-behavior-y: contain; }
+.byobu { display: flex; min-height: 470px; padding: 0; list-style: none; }
+
+.byobu-panel {
+  --slant: 16px;
+  --kumo: .86;
+  --plate: clamp(1.25rem, 2.35vw, 2rem);
+  --outer: polygon(0 0, 100% var(--slant), 100% calc(100% - var(--slant)), 0 100%);
+  --edge: polygon(5px 5px, calc(100% - 5px) calc(var(--slant) + 5px), calc(100% - 5px) calc(100% - var(--slant) - 5px), 5px calc(100% - 5px));
+  --face: polygon(7px 7px, calc(100% - 7px) calc(var(--slant) + 7px), calc(100% - 7px) calc(100% - var(--slant) - 7px), 7px calc(100% - 7px));
+  --shade: 270deg;
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  display: grid;
+  background: #120b0e;
+  clip-path: var(--outer);
+  transition: --slant .32s ease;
+}
+.byobu-panel:nth-child(even) {
+  --outer: polygon(0 var(--slant), 100% 0, 100% 100%, 0 calc(100% - var(--slant)));
+  --edge: polygon(5px calc(var(--slant) + 5px), calc(100% - 5px) 5px, calc(100% - 5px) calc(100% - 5px), 5px calc(100% - var(--slant) - 5px));
+  --face: polygon(7px calc(var(--slant) + 7px), calc(100% - 7px) 7px, calc(100% - 7px) calc(100% - 7px), 7px calc(100% - var(--slant) - 7px));
+  --shade: 90deg;
+}
+.byobu-panel::before { content: ''; position: absolute; inset: 0; background: var(--kin-line); clip-path: var(--edge); }
+
+.panel-face {
+  position: relative;
+  min-width: 0;
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  /* 金雲は扇より大きく描く。はみ出した分だけ余計にスクロールしないよう、ここで切る。 */
+  overflow: clip;
+  clip-path: var(--face);
+}
+.panel-face::after {
+  content: '';
+  grid-area: 1 / 1 / 3 / 2;
+  z-index: 1;
+  background: linear-gradient(var(--shade), var(--shadow, #140a0e66), #140a0e00 var(--depth, 32%));
+  pointer-events: none;
+  transition: opacity .32s ease;
+}
+.panel-art { grid-area: 1 / 1 / 3 / 2; container-type: size; position: relative; min-height: 0; overflow: hidden; }
+.panel-motif { grid-area: 1 / 1; position: relative; container-type: size; display: grid; place-items: center; margin: 26px calc(var(--plate) * 2.3 + 34px) 6px 26px; }
+.panel-face > .kinun { grid-area: 2 / 1; position: relative; width: 100%; height: 0; min-height: 100%; }
+.panel-face > .kinun--mass { display: none; }
+.panel-copy {
+  grid-area: 2 / 1;
+  z-index: 2;
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  padding: calc(96px * var(--kumo) + 10px) 28px 34px;
+}
+.panel-face > .quest-plate { grid-area: 1 / 1 / 3 / 2; z-index: 2; place-self: start end; margin: 44px 30px 0 0; font-size: var(--plate); }
+
+.game-kind { color: var(--enji-deep); font-size: .88rem; font-weight: 700; }
+.game-card-description { font-size: .95rem; font-weight: 500; line-height: 1.75; text-wrap: balance; }
+.quest-game-best { font-size: .92rem; font-weight: 500; line-height: 1.6; }
+.panel-copy .quest-buttons { margin-top: 6px; }
+/* 扇のどこを押しても始められる。「遊び方」だけは手前に置く。 */
+.quest-play-button::after { content: ''; position: absolute; inset: 0; z-index: 2; cursor: pointer; }
+.quest-play-button + .game-btn { position: relative; z-index: 3; }
+
+/* 元の絵は正方形で、家通の顔は左から38.75%の所にある。その点を扇の --face-x に合わせる。 */
+.panel-field { --size: max(100cqh, 104cqw); position: absolute; left: var(--face-x, 40%); top: 0; width: var(--size); height: var(--size); max-width: none; transform: translateX(-38.75%); }
+.byobu-panel--tactics .panel-art { background: var(--ai) url('../assets/quest/ryusui.svg') center top / 620px; }
+.triad { position: relative; }
+.panel-motif .triad { width: min(100cqw, 90cqh, 300px); }
+.triad > svg { display: block; width: 100%; }
+.triad-path { fill: none; stroke: var(--kin-light); stroke-width: 4; stroke-linecap: round; }
+.triad-head { fill: var(--kin-light); }
+.triad > span { position: absolute; width: 34.6%; aspect-ratio: 1; border: 4px solid var(--kin); border-radius: 50%; background: var(--gofun); }
+.triad-horse { left: 32.7%; top: 4%; }
+.triad-bow { left: 65.4%; top: 62.4%; }
+.triad-spear { left: 0; top: 62.4%; }
+.byobu-panel--slash .panel-art { background: var(--enji); }
+.panel-motif .moon { width: min(100cqw, 88cqh, 240px); }
+.panel-grass { position: absolute; right: -40%; bottom: 18%; width: 1000px; max-width: none; }
+
+@media (hover: hover) {
+  .byobu-panel:hover { --slant: 0px; }
+  .byobu-panel:hover .panel-face::after { opacity: 0; }
+  .byobu-panel:hover .quest-play-button { background: var(--enji); border-color: var(--enji); }
+}
+
+/* 縦に長いタブレットでは扇が細くなるので、絵を題字の下に大きく置く。 */
+@media (min-width: 761px) and (max-width: 960px) and (min-height: 800px) {
+  .panel-motif { margin: calc(var(--plate) * 11 + 60px) 18px 6px; }
+}
+
+/* 縦長の画面では、折本のように縦へ折る。左の金雲に文、右に絵と題字を置く。 */
+@media (max-width: 760px) and (min-height: 481px), (max-width: 560px) {
+  .quest-page-heading { min-height: 58px; }
+  .quest-title { flex-direction: column; gap: 0; }
+  .byobu { flex-direction: column; min-height: 0; }
+  .byobu-panel {
+    --slant: 9px;
+    /* いちばん長い「知略タクティクス」が、低い画面でも扇の下の縁にかからない大きさ。 */
+    --plate: clamp(.8rem, min(2.3vh, 3.43vh - 8.4px), 1.35rem);
+    --bank: 226px;
+    --outer: polygon(0 0, 100% 0, calc(100% - var(--slant)) 100%, var(--slant) 100%);
+    --edge: polygon(4px 4px, calc(100% - 4px) 4px, calc(100% - var(--slant) - 4px) calc(100% - 4px), calc(var(--slant) + 4px) calc(100% - 4px));
+    --face: polygon(6px 6px, calc(100% - 6px) 6px, calc(100% - var(--slant) - 6px) calc(100% - 6px), calc(var(--slant) + 6px) calc(100% - 6px));
+    --shade: 0deg;
+    --shadow: #140a0e40;
+    --depth: 20%;
+    flex: 1 0 150px;
+  }
+  .byobu-panel:nth-child(even) {
+    --outer: polygon(var(--slant) 0, calc(100% - var(--slant)) 0, 100% 100%, 0 100%);
+    --edge: polygon(calc(var(--slant) + 4px) 4px, calc(100% - var(--slant) - 4px) 4px, calc(100% - 4px) calc(100% - 4px), 4px calc(100% - 4px));
+    --face: polygon(calc(var(--slant) + 6px) 6px, calc(100% - var(--slant) - 6px) 6px, calc(100% - 6px) calc(100% - 6px), 6px calc(100% - 6px));
+    --shade: 180deg;
+  }
+  .panel-face > .kinun { display: none; }
+  .panel-face > .kinun--mass { display: block; position: absolute; left: 0; top: -14px; width: calc(var(--bank) + 10px); height: auto; min-height: 0; }
+  .panel-copy { width: calc(var(--bank) - 12px); gap: 1px; padding: 45px 0 13px 22px; }
+  .game-kind { display: none; }
+  .game-card-description { max-width: 13.6em; font-size: .875rem; line-height: 1.7; }
+  .quest-game-best { font-size: .875rem; line-height: 1.5; }
+  .panel-copy .quest-buttons { margin-top: 3px; flex-wrap: nowrap; gap: 6px; }
+  .panel-copy .game-btn { min-height: 44px; padding-inline: 11px; font-size: .88rem; }
+  .panel-copy .game-btn.primary { min-width: 84px; }
+  .panel-face > .quest-plate { margin: 11px 20px 0 0; line-height: 1.3; letter-spacing: .04em; }
+  .panel-field { --size: 188cqw; --face-x: 73%; top: calc(var(--size) * -.09); }
+  .panel-motif { grid-area: 1 / 1 / 3 / 2; margin: 0 calc(var(--plate) * 2.2 + 26px) 0 calc(var(--bank) - 13px); }
+  .panel-motif .triad { width: min(100cqw, 80cqh); }
+  .panel-motif .triad > span { border-width: 2px; }
+  .panel-motif .moon { width: min(104cqw, 74cqh); }
+  .panel-grass { width: 620px; right: -30%; bottom: -6%; }
+}
+@media (min-width: 480px) and (max-width: 760px) and (min-height: 481px) {
+  .byobu-panel { --bank: 290px; }
+  .game-card-description { font-size: .92rem; }
+}
+@media (max-width: 760px) and (max-height: 720px) {
+  .quest-page-heading { min-height: 52px; padding-block: 3px; }
+  .quest-game-best { display: none; }
+}
+@media (max-width: 760px) and (max-height: 660px) {
+  .panel-copy { padding-top: 36px; }
+  .panel-face > .kinun--mass { top: -23px; }
+}
+/* さらに低い画面では、三つのゲームが一度に見えるほうを優先し、説明は「遊び方」に任せる。 */
+@media (max-width: 560px) and (max-height: 623px) {
+  .byobu-panel { --plate: 1.02rem; flex-basis: 118px; }
+  .panel-copy { padding-top: 62px; padding-bottom: 12px; }
+  .panel-face > .quest-plate { place-self: start; writing-mode: horizontal-tb; margin: 13px 0 0 22px; padding: .1em .45em; }
+  .panel-motif { margin-right: 14px; }
+  .game-card-description { display: none; }
+}
+
+/* 横向きのスマホでは、三つのゲームを一目で見渡せるように、絵と題字とボタンだけにする。 */
+@media (max-height: 480px) and (min-width: 561px) {
+  .quest-page-heading { min-height: 46px; padding: 0 2px; }
+  .byobu { min-height: 0; }
+  .byobu-panel { --slant: 9px; --kumo: .5; --plate: clamp(.84rem, 4.5vh, 1.15rem); }
+  .panel-copy { padding: 38px 12px 18px 16px; }
+  .game-kind, .game-card-description, .quest-game-best { display: none; }
+  .panel-copy .quest-buttons { margin: 0; flex-wrap: nowrap; gap: 6px; }
+  .panel-copy .game-btn { min-height: 44px; padding-inline: 11px; font-size: .88rem; }
+  .panel-copy .game-btn.primary { min-width: 78px; }
+  .panel-face > .quest-plate { margin: 17px 14px 0 0; line-height: 1.3; letter-spacing: .04em; }
+  .panel-field { --size: max(100cqh, 150cqw); --face-x: 36%; top: -5cqh; }
+  .panel-motif { margin: 16px calc(var(--plate) * 2.2 + 18px) 0 14px; }
+  .panel-motif .triad > span { border-width: 2px; }
+  .panel-grass { width: 460px; right: -20%; bottom: 10%; }
+}
+
+/* 横向きのスマホでは、加賀の陣の合戦のあいだだけ見出しをかくし、画面の高さを全部使う。一時停止からタイトルへ戻れる。 */
+@media (max-height: 480px) {
+  .app-viewport:has(.is-battling) > .site-header, .is-battling > .quest-page-heading { display: none; }
+  .quest.is-battling { display: flex; width: 100%; margin: 0; }
+  .is-battling > iframe { border: 0; }
+}
+
+/* 遊び方とランキング：胡粉の紙に書く。 */
+.quest-page { flex: 1; min-height: 0; display: flex; flex-direction: column; border: 2px solid var(--kin-line); background: var(--gofun); }
+.quest-page-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.quest-page-content { width: min(100%, 760px); margin-inline: auto; padding: clamp(16px, 3.2vw, 32px); }
+.quest-page-content--wide { width: min(100%, 1180px); }
+.quest-page-content h2 { font: 700 clamp(1.28rem, 3.1vw, 2rem)/1.4 var(--mincho); overflow-wrap: anywhere; }
+main.quest .quest-page-content h2:focus { outline: none; box-shadow: none; }
+.quest-page-content h2 + .guide { margin-top: clamp(12px, 2vw, 20px); }
+.quest-page-footer { display: flex; justify-content: center; padding: 10px 12px; background: var(--kin) url('../assets/quest/kinpaku.svg'); }
+
+/* 横向きのスマホでは余白を減らして、一度に読める量を増やす。 */
+@media (max-height: 480px) {
+  .quest-page-content { padding-block: 10px; }
+  .quest-page-footer { padding-block: 3px; }
+}
+@media (max-width: 420px) {
+  .quest-page-heading .quiet-button { padding-inline: 11px; }
+}
+/* 「遊び方」と並ぶときも、細いスマホで見出しにかからないようにする。 */
+@media (max-width: 374px) {
+  .quest-heading-buttons .quiet-button + .quiet-button .quest-back-name { display: none; }
+}

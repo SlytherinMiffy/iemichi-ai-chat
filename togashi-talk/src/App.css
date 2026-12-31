@@ -1,0 +1,131 @@
+.app-viewport {
+  --app-width: min(calc(100% - 44px), 1480px);
+  --app-margin: 16px;
+  --shell: #151e25;
+  --shell-line: #3b4a52;
+  --shell-text: #eef0eb;
+  --shell-muted: #bac4c4;
+  --stage-image: linear-gradient(150deg, #152638, #465660 57%, #bc884c);
+  width: 100%;
+  height: var(--visible-height, 100dvh);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  background: var(--shell);
+  color: var(--ink);
+  font-family: var(--gothic);
+}
+
+.site-header {
+  width: 100%;
+  flex: none;
+  min-height: 66px;
+  padding: 0 max(22px, calc((100% - 1480px) / 2));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  border-bottom: 1px solid #303d44;
+  background: #10181f;
+  color: var(--shell-text);
+  z-index: 3;
+}
+
+.app-viewport button, .app-viewport summary { font-family: inherit; }
+.app-viewport button:not(:disabled), .app-viewport summary { cursor: pointer; }
+.app-viewport :focus-visible { outline: 3px solid var(--focus, #e5b767); outline-offset: 2px; }
+/* 画面が変わったときに位置を移すだけの見出しには、枠を出さない。 */
+.app-viewport [tabindex='-1']:focus-visible { outline: none; }
+.talk-panel, .menu-panel, .dialog { --focus: var(--accent); }
+.app-viewport rt { font-size: .57em; line-height: 1; }
+
+.site-brand, .site-nav button {
+  color: inherit;
+  border: 0;
+  background: transparent;
+  min-height: 44px;
+}
+
+.site-brand { display: inline-flex; gap: 10px; align-items: center; justify-self: start; font-size: 1rem; font-weight: 700; white-space: nowrap; }
+.brand-seal { display: block; width: 34px; height: 34px; border-radius: 8px; }
+
+.site-nav { display: flex; gap: 8px; align-self: stretch; }
+.site-nav button {
+  position: relative;
+  padding-inline: clamp(12px, 2vw, 24px);
+  color: var(--shell-muted);
+  font-size: 1rem;
+  white-space: nowrap;
+}
+.site-nav button:hover, .site-nav button[aria-current] { color: var(--shell-text); }
+.site-nav button[aria-current]::after { content: ''; position: absolute; inset: auto 11px 0; height: 2px; background: #d4af71; }
+
+.site-actions { display: flex; align-items: center; gap: 7px; justify-self: end; }
+.quiet-button {
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius);
+  color: var(--ink);
+  background: var(--paper);
+  padding: 0 12px;
+  font-size: .9rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.quiet-button:hover { background: var(--accent-soft); }
+.site-actions .quiet-button { color: var(--shell-text); border-color: var(--shell-line); background: #1c282f; }
+.site-actions .quiet-button:hover { background: #29373f; }
+.furigana-toggle { display: inline-flex; align-items: center; gap: 6px; }
+.furigana-toggle span { color: var(--shell-muted); font-weight: 500; }
+.furigana-toggle[aria-pressed='true'] span { color: #efd19a; }
+
+@keyframes reveal-caption {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes waiting-ink {
+  0%, 75%, 100% { opacity: .45; transform: translateY(0); }
+  38% { opacity: 1; transform: translateY(-3px); }
+}
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* スマホでは1段にまとめ、下の家通と会話を広く見せる。 */
+@media (max-width: 700px) {
+  .app-viewport { --app-width: calc(100% - 16px); --app-margin: 8px; }
+  .site-header {
+    display: flex;
+    gap: 6px;
+    min-height: 52px;
+    padding: env(safe-area-inset-top) max(8px, env(safe-area-inset-right)) 0 max(8px, env(safe-area-inset-left));
+  }
+  .site-brand span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  /* 絵はそのままで、押せる所だけを左右に6pxずつ広げる。 */
+  .site-brand { margin-inline: -6px; padding-inline: 6px; }
+  .brand-seal { width: 32px; height: 32px; }
+  .site-nav { flex: 1; gap: 0; }
+  .site-nav button { padding-inline: 10px; font-size: .94rem; }
+  .site-nav button[aria-current]::after { inset-inline: 7px; }
+  .site-actions { gap: 6px; }
+  .site-actions .quiet-button { padding-inline: 8px; }
+  /* オンとオフは、画面のふりがなを見れば分かる。 */
+  .furigana-toggle span { display: none; }
+  .furigana-toggle[aria-pressed='true'] { border-color: #d4af71; }
+}
+@media (max-width: 374px) {
+  .site-brand { display: none; }
+  .site-nav button { padding-inline: 7px; }
+}
+@media (max-height: 480px) and (min-width: 701px) {
+  .app-viewport { --app-margin: 8px; }
+  .site-header { min-height: 48px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-viewport *, .app-viewport *::before, .app-viewport *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

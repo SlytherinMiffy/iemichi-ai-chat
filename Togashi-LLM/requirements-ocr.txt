@@ -1,0 +1,10 @@
+# Windows用。プロジェクト内だけに導入する場合：
+# python -m pip install --target rag/.deps/ocr -r rag/requirements-ocr.txt
+winrt-runtime==3.2.1
+winrt-Windows.Foundation==3.2.1
+winrt-Windows.Foundation.Collections==3.2.1
+winrt-Windows.Globalization==3.2.1
+winrt-Windows.Media.Ocr==3.2.1
+winrt-Windows.Graphics.Imaging==3.2.1
+winrt-Windows.Storage==3.2.1
+winrt-Windows.Storage.Streams==3.2.1

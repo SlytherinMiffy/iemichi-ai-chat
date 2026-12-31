@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="#f6d799">
+  <title>家通</title>
+  <circle cx="120" cy="120" r="113" fill="#142634" stroke="#d2a766" stroke-width="4"/>
+  <circle cx="120" cy="120" r="101" fill="none" stroke="#d2a766" stroke-width="2"/>
+  <path d="M40 149L86 85l32 43 28-34 54 55-51-36-31 39-32-44z"/>
+  <circle cx="126" cy="70" r="15"/>
+  <path d="M55 164q30-11 65 0t65 0q-30 21-65 8t-65-8Z"/>
+</svg>

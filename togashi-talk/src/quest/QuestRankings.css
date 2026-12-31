@@ -1,0 +1,71 @@
+.ranking-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+
+/* 三つのゲームを、いつも見える札で選ぶ。 */
+.ranking-games { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 12px 0 14px; }
+.ranking-games button { min-height: 52px; padding: 6px 4px; border: 1px solid var(--kin-line); border-radius: var(--control-radius); background: var(--paper); color: var(--ink); font-size: .94rem; font-weight: 700; line-height: 1.5; }
+.ranking-games button:hover { background: var(--accent-soft); }
+.ranking-games button[aria-pressed='true'] { border-color: var(--urushi); background: var(--urushi); color: var(--kin-light); }
+
+.ranking-own { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 16px; margin-bottom: 18px; padding: 12px 16px; border: 1px solid var(--kin-line); border-radius: var(--control-radius); background: var(--kin) url('../assets/quest/kinpaku.svg'); }
+.ranking-own h3 { font: 700 .95rem/1.7 var(--gothic); overflow-wrap: anywhere; }
+.ranking-own strong { grid-column: 1; font: 700 clamp(1.5rem, 5.4vw, 2.1rem)/1.35 var(--mincho); font-variant-numeric: tabular-nums; }
+.ranking-own > :is(button, .ranking-place) { grid-area: 1 / 2 / 3 / 3; }
+.ranking-place { font: 700 clamp(1.2rem, 4.4vw, 1.6rem)/1.4 var(--mincho); }
+
+.ranking-table { width: 100%; border-collapse: collapse; font-size: 1rem; line-height: 1.6; }
+.ranking-table caption { margin-bottom: 8px; color: var(--muted-ink); font-size: .92rem; line-height: 1.8; text-align: left; }
+.ranking-table th { color: var(--muted-ink); font-size: .88rem; }
+.ranking-table :is(th, td) { padding: 9px 8px; border-block-end: 1px solid #ddd1b4; text-align: start; }
+.ranking-table :is(th, td):first-child { width: 3.4em; text-align: center; font-variant-numeric: tabular-nums; }
+.ranking-table :is(th, td):last-child { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ranking-name { overflow-wrap: anywhere; }
+.ranking-table .is-mine td { background: #f3dda299; font-weight: 700; }
+.ranking-you { display: inline-block; margin-left: 8px; padding: 0 8px; border-radius: 1em; background: var(--enji); color: var(--gofun); font-size: .875rem; line-height: 1.7; }
+.ranking-message, .ranking-rule { line-height: 1.8; }
+.ranking-message { min-height: 1.8em; }
+.ranking-message .game-btn { margin-top: 10px; }
+.ranking-rule { margin-top: 8px; color: var(--muted-ink); font-size: .92rem; }
+
+.ranking-result { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 14px; padding: 10px 14px; background: var(--kin) url('../assets/quest/kinpaku.svg'); color: var(--sumi); }
+.ranking-result strong { font: 700 1.5rem/1.4 var(--mincho); font-variant-numeric: tabular-nums; }
+.ranking-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; overflow-wrap: anywhere; }
+.ranking-form label { font-weight: 700; }
+.ranking-error { color: #922e24; }
+
+/* ゲームの下に出す、自己ベストの帯 */
+.quest-score-bar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; padding: 5px 8px 5px clamp(12px, 3vw, 24px); border: 1px solid var(--kin-line); background: var(--urushi); color: var(--gofun); }
+.quest-score-bar p { min-width: 0; font-size: .92rem; line-height: 1.6; }
+.quest-score-bar strong { color: var(--kin-light); font-size: 1.1rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.quest-score-bar .quiet-button { flex: none; border-color: var(--kin); background: transparent; color: var(--kin-light); }
+.quest-score-bar .quiet-button:hover { background: #f3dda224; }
+
+/* 低い画面では、ゲームの場所を狭めないように、記録を見出しの行に並べる。 */
+@media (max-height: 700px) and (min-width: 808px), (max-height: 480px) and (min-width: 561px) {
+  .quest { display: grid; grid-template: minmax(68px, auto) minmax(0, 1fr) / minmax(0, 1fr) auto auto; column-gap: 28px; }
+  .quest > * { grid-area: 2 / 1 / 3 / 4; min-width: 0; }
+  .quest-page-heading { display: contents; }
+  .quest-title, .quest-heading-buttons, .quest > .quest-score-bar { grid-row: 1; align-self: center; }
+  .quest-title { grid-column: 1; }
+  .quest-heading-buttons { grid-column: 3; }
+  .quest > .quest-score-bar { grid-column: 2; margin: 0; padding: 0; border: 0; background: none; }
+}
+@media (max-height: 480px) and (min-width: 561px) {
+  .quest { grid-template-rows: minmax(46px, auto) minmax(0, 1fr); }
+  /* 題字と自己ベストは並ばないので、対戦のあとは自己ベストを見せる。 */
+  .quest > .quest-page-heading:has(~ .quest-score-bar) .quest-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .quest > .quest-score-bar { grid-column: 1 / 3; justify-self: start; }
+}
+
+@media (max-width: 560px) {
+  .quest-score-bar { margin-top: 6px; padding: 3px 5px 3px 12px; }
+  .ranking-own { padding-inline: 12px; }
+  .ranking-table :is(th, td) { padding-inline: 5px; }
+  .ranking-table :is(th, td):first-child { width: 2.9em; }
+}
+/* いちばん細いスマホでは、札の幅を名前の長さに合わせ、自己ベストのボタンは記録の下に置く。 */
+@media (max-width: 374px) {
+  .ranking-games { grid-template-columns: repeat(3, auto); }
+  .ranking-own { grid-template-columns: minmax(0, 1fr); }
+  .ranking-own > :is(button, .ranking-place) { grid-area: auto; justify-self: start; }
+  .quest-score-bar strong { white-space: normal; word-break: keep-all; }
+}

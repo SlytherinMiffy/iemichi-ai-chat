@@ -1,0 +1,97 @@
+.quest-entrance {
+  --paper-picture-width: max(100vw, 150dvh);
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  isolation: isolate;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.quest-entrance-paper {
+  position: absolute;
+  inset-block: 0;
+  width: calc(50% + 1px);
+  background-color: var(--paper-warm);
+  background-image: linear-gradient(#19263692, #15202faa), var(--stage-image);
+  background-repeat: no-repeat;
+  background-size: 100% 100%, var(--paper-picture-width) auto;
+  animation-duration: var(--entrance-time);
+  animation-fill-mode: both;
+}
+
+.quest-entrance-paper.paper-left {
+  left: 0;
+  --offscreen: -103%;
+  background-position: center, calc((100vw - var(--paper-picture-width)) / 2) 59%;
+  border-right: 1px solid #8f70496e;
+  box-shadow: 8px 0 22px #39281829;
+}
+
+.quest-entrance-paper.paper-right {
+  right: 0;
+  --offscreen: 103%;
+  background-position: center, calc((100vw - var(--paper-picture-width)) / 2 - 50vw + 1px) 59%;
+  border-left: 1px solid #fff1d1b0;
+  box-shadow: -8px 0 22px #39281829;
+}
+
+.quest-entrance[data-phase='cover'] .paper-left { animation-name: close-left-paper; }
+.quest-entrance[data-phase='cover'] .paper-right { animation-name: close-right-paper; }
+.quest-entrance[data-phase='cover'] .quest-entrance-paper { animation-timing-function: cubic-bezier(.32, .06, .14, 1); }
+.quest-entrance[data-phase='reveal'] .quest-entrance-paper { animation-name: open-paper; animation-timing-function: cubic-bezier(.54, .07, .23, 1); }
+
+.quest-entrance-title {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto auto;
+  align-content: center;
+  justify-items: center;
+  gap: 8px;
+  padding: 0 20px 5dvh;
+  color: #fff2de;
+  opacity: 0;
+  text-align: center;
+}
+
+.quest-entrance[data-phase='reveal'] .quest-entrance-title { animation: quest-title-in var(--entrance-time) ease both; }
+
+.quest-entrance-title img {
+  display: block;
+  width: clamp(86px, min(17vw, 19dvh), 156px);
+  height: auto;
+  margin-bottom: -6px;
+  filter: drop-shadow(0 3px 9px #352d2433);
+}
+
+.quest-entrance-name {
+  font: 600 clamp(2rem, 5.6vw, 4.9rem)/1.15 var(--mincho);
+  letter-spacing: .075em;
+  text-shadow: 0 2px 14px #0e1727;
+}
+
+@keyframes close-left-paper {
+  from { transform: translateX(var(--offscreen)); }
+  91%, to { transform: translateX(0); }
+}
+
+@keyframes close-right-paper {
+  0%, 9% { transform: translateX(var(--offscreen)); }
+  to { transform: translateX(0); }
+}
+
+@keyframes open-paper {
+  0%, 52% { transform: translateX(0); }
+  to { transform: translateX(var(--offscreen)); }
+}
+
+@keyframes quest-title-in {
+  from { opacity: 0; transform: translateY(9px); }
+  20%, 52% { opacity: 1; transform: translateY(0); }
+  71%, to { opacity: 0; transform: translateY(-5px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quest-entrance { visibility: hidden; }
+}

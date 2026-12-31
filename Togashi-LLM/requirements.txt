@@ -1,0 +1,3 @@
+# 検索はPython標準のSQLiteを使用。PDF読み込みにpypdf、Web本文の抽出にlxmlを使用。
+pypdf>=6.1,<7
+lxml>=5,<7

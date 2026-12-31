@@ -1,0 +1,129 @@
+/* 臙脂の空に月と芒。合図の瞬間だけ、胡粉の白に裏返る。
+   舞台の中の大きさは、すべて舞台の幅と高さ（cqw・cqh）から決める。 */
+.slash { flex: 1; min-height: 0; display: grid; grid-template: minmax(200px, 1fr) / minmax(0, 1fr); overflow: hidden auto; border: 2px solid var(--kin-line); }
+.slash-stage { container: stage / size; position: relative; isolation: isolate; overflow: hidden; background: var(--enji); }
+.slash-scene { --at: 67%; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.slash-scene .moon { position: absolute; left: var(--at); top: 35%; width: min(56cqh, 58cqw); transform: translate(-50%, -50%); }
+.slash-rival { position: absolute; left: calc(var(--at) + 5cqh); bottom: -14cqh; height: 105cqh; max-width: none; transform: translateX(-50%); }
+/* 芒の高さは幅の3割。舞台の下半分だけにかかる位置まで沈める。 */
+.slash-grass { position: absolute; left: 0; bottom: min(0px, calc(50cqh - 30cqw), calc(50cqh - 258px)); width: max(100%, 860px); max-width: none; transform-origin: 50% 100%; }
+
+/* 合図の瞬間に描き直しで遅れないように、影に変わる絵は先に別の層へ分けておく。 */
+:is([data-phase='waiting'], [data-phase='strike']) :is(.slash-rival, .slash-grass) { will-change: filter; }
+[data-phase='waiting'] .slash-stage { background: var(--enji-dark); }
+[data-phase='waiting'] .moon { --moon: #6f3a3d; }
+[data-phase='waiting'] .slash-rival { filter: brightness(.36); }
+[data-phase='waiting'] .slash-grass { filter: brightness(.55); animation: grass-sway 3.4s ease-in-out infinite alternate; }
+[data-phase='strike'] .slash-stage { background: var(--gofun); }
+[data-phase='strike'] .moon { --moon: var(--enji); }
+[data-phase='strike'] .slash-rival, [data-phase='strike'] .slash-grass { filter: brightness(0); }
+[data-phase='foul'] .slash-stage { background: var(--enji-deep); }
+[data-phase='foul'] .moon { --moon: #a9736a; }
+/* 家通の後ろでも斬れたと分かるように、選択画面の月より大きくずらす。 */
+.slash-scene .moon.is-cut .moon-upper { transform: translate(27px, -5px); animation: moon-upper .5s .12s cubic-bezier(.16, .8, .3, 1) backwards; }
+.slash-scene .moon.is-cut .moon-lower { transform: translate(-27px, 5px); animation: moon-lower .5s .12s cubic-bezier(.16, .8, .3, 1) backwards; }
+.slash-scene .moon-blade { animation: blade .16s ease-out; }
+@keyframes grass-sway { from { transform: skewX(-1.6deg); } to { transform: skewX(1.6deg); } }
+@keyframes moon-upper { from { transform: translate(0, 0); } }
+@keyframes moon-lower { from { transform: translate(0, 0); } }
+@keyframes blade { from { transform: scale(0, 3); } to { transform: scale(1, 1); } }
+
+.slash-title { position: absolute; right: clamp(18px, 2.9cqw, 36px); top: 6.4cqh; font-size: clamp(1rem, 6.2cqh, 2.15rem); }
+
+.slash-target {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 0 38% 0 0;
+  border: 0;
+  background: transparent;
+  color: var(--kin-light);
+  font-family: var(--mincho);
+  touch-action: manipulation;
+}
+main.quest .slash-target:focus-visible { outline-color: currentColor; outline-offset: -8px; box-shadow: none; }
+.slash-target strong, .slash-target span { writing-mode: vertical-rl; white-space: nowrap; }
+.slash-target strong { font-size: min(17cqh, 7.4cqw); font-weight: 700; line-height: 1.1; letter-spacing: .06em; }
+.slash-target > span { font-size: clamp(.9rem, 4cqh, 1.2rem); font-weight: 600; letter-spacing: .1em; }
+[data-phase='strike'] .slash-target { color: var(--sumi); }
+[data-phase='strike'] .slash-target strong { color: var(--enji); font-size: min(21cqh, 13cqw); text-shadow: .045em 0 var(--gofun), -.045em 0 var(--gofun), 0 .045em var(--gofun), 0 -.045em var(--gofun), .032em .032em var(--gofun), -.032em .032em var(--gofun), .032em -.032em var(--gofun), -.032em -.032em var(--gofun); }
+
+.slash-note {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: min(580px, 56cqw);
+  display: grid;
+  justify-items: start;
+  gap: clamp(4px, 2.5cqh, 13px);
+  padding: clamp(36px, 21cqh, 120px) 8.6% clamp(10px, 6cqh, 34px) clamp(18px, 2.9cqw, 36px);
+  isolation: isolate;
+}
+.slash-note .kinun--mass { position: absolute; left: 0; top: 0; z-index: -1; width: 100%; }
+.slash-note p { font-size: clamp(.9rem, 3.4cqh, 1.05rem); font-weight: 500; line-height: 1.75; text-wrap: pretty; }
+.slash-note > p:first-of-type:not(.slash-facts) { text-wrap: balance; }
+.slash-note .slash-rank { color: var(--enji-deep); font: 700 clamp(1.1rem, 5.2cqh, 1.62rem)/1.3 var(--mincho); }
+.slash-note .slash-time { font: 700 clamp(2.2rem, 14cqh, 4.6rem)/1 var(--mincho); font-variant-numeric: tabular-nums; }
+.slash-time small { margin-left: .2em; font-size: max(.875rem, .36em); }
+.slash-note .slash-facts { color: var(--enji-deep); font-size: .9rem; font-weight: 700; }
+
+/* 速さの目盛り：0.15秒から0.45秒まで */
+.time-scale { position: relative; width: 100%; padding-top: 18px; }
+.time-scale ol { display: flex; padding: 0; list-style: none; }
+.time-scale li { flex: 1 1 0; min-width: 0; font-size: .875rem; font-weight: 500; line-height: 1.45; white-space: nowrap; }
+.time-scale li::before { content: ''; display: block; height: 11px; margin: 0 2px 4px 0; background: var(--band); }
+.time-scale li:nth-child(1) { --band: var(--enji); }
+.time-scale li:nth-child(2) { --band: #b0573f; }
+.time-scale li:nth-child(3) { --band: var(--kin-line); }
+.time-scale li:nth-child(4) { --band: #6d5a45; }
+.time-scale li.is-reached { font-weight: 800; }
+.time-mark { position: absolute; top: 0; width: 20px; height: 15px; margin-left: -10px; background: var(--sumi); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+
+/* 低い舞台では、秒数と段階を一行にまとめる。 */
+@container stage (max-height: 500px) {
+  .slash-outcome > [role='status'] { display: flex; flex-wrap: wrap-reverse; align-items: baseline; gap: 0 16px; }
+  .slash-note .slash-rank { order: 1; }
+}
+@container stage (max-height: 380px) {
+  .time-scale { padding-top: 15px; }
+  .time-scale li { height: 11px; overflow: hidden; }
+  .slash-note .game-btn { min-height: 44px; }
+}
+@container stage (max-height: 300px) {
+  .slash-note { gap: 3px; padding-top: 24cqh; padding-bottom: 10px; }
+  .slash-outcome { padding-top: 15cqh; }
+  .slash-note p { line-height: 1.6; }
+  .slash-note .slash-time { font-size: 2rem; }
+  .slash-note .game-btn { padding-inline: 12px; font-size: .9rem; }
+}
+
+/* 縦長の舞台では、金雲を画面の幅いっぱいに広げ、家通の顔をその上に見せる。 */
+@container stage (max-aspect-ratio: 5/4) {
+  .slash-scene { --at: 66%; }
+  .slash-scene .moon { top: 25%; width: min(62cqw, 40cqh); }
+  .slash-rival { height: 104cqh; left: calc(var(--at) + 3cqw); }
+  .slash-grass { left: -30%; }
+  .slash-title { left: 18px; right: auto; top: 18px; font-size: clamp(1.05rem, 3.6cqh, 1.8rem); }
+  .slash-target { justify-content: flex-start; gap: 12px; padding: 0 0 0 7cqw; }
+  .slash-target strong { font-size: 17cqw; }
+  [data-phase='strike'] .slash-target strong { font-size: min(20cqh, 26cqw); }
+  .slash-target > span { font-size: 1.02rem; }
+  [data-phase='strike'] .slash-target > span { display: none; }
+  .slash-note { width: 100%; gap: clamp(4px, 1.6cqh, 12px); padding: clamp(38px, 13.5cqh, 96px) 16px max(14px, env(safe-area-inset-bottom)); }
+  .slash-note .kinun--mass { width: 118%; }
+  .slash-note p { font-size: clamp(.9rem, 2.2cqh, 1.05rem); line-height: 1.65; }
+  .slash-outcome > [role='status'] { display: flex; flex-wrap: wrap-reverse; align-items: baseline; gap: 0 14px; }
+  .slash-note .slash-rank { font-size: clamp(1.1rem, 3.2cqh, 1.6rem); order: 1; }
+  .slash-note .slash-time { font-size: clamp(2.3rem, 9.6cqh, 4rem); }
+  .slash-note .slash-facts { font-size: .9rem; }
+  .slash-note .game-btn { min-height: 44px; padding-inline: 11px; font-size: .9rem; }
+  .time-scale { padding-top: 16px; }
+}
+/* 目盛りの言葉が並びきらない幅では、秒数の横の言葉に任せる。 */
+@container stage (max-width: 330px) {
+  .time-scale li { height: 11px; overflow: hidden; }
+}

@@ -1,0 +1,77 @@
+/* 遊び方。幅があれば絵を横に並べ、狭ければ絵の右に文を置く。 */
+.guide { container: guide / inline-size; }
+.guide-steps { display: grid; gap: 16px; padding: 0; list-style: none; }
+.guide-step { display: grid; grid-template: auto 1fr / 120px minmax(0, 1fr); gap: 2px 14px; }
+.guide-step h3 { color: var(--enji-deep); font: 700 1.08rem/1.7 var(--gothic); }
+/* 絵の横は1行が短いので、言葉のまとまりより、行の長さがそろうほうを優先する。 */
+.guide-step p { font-size: 1rem; line-height: 1.8; word-break: normal; text-wrap: pretty; }
+
+.guide-picture { grid-row: 1 / 3; align-self: start; container-type: size; position: relative; aspect-ratio: 4 / 3; overflow: hidden; border: 1px solid var(--kin-line); border-radius: var(--control-radius); }
+.guide-picture--river { background: var(--ai) url('../assets/quest/ryusui.svg') center / 320px; }
+.guide-picture--gold { background: var(--kin) url('../assets/quest/kinpaku.svg'); }
+.guide-picture--tray { background: var(--urushi); }
+.guide-picture--night { background: var(--enji-dark); }
+.guide-picture--signal { background: var(--gofun); }
+.guide-picture--dusk { background: #7b3f24; }
+
+.guide-drawing { position: absolute; inset: 0; width: 100%; height: 100%; }
+.guide-line { fill: none; stroke: var(--gofun); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.guide-solid { fill: var(--gofun); }
+.guide-gold { fill: var(--kin-light); }
+.guide-accent { fill: var(--kin); }
+.guide-accent-line { fill: none; stroke: var(--kin); stroke-width: 2.6; stroke-linecap: round; }
+.guide-foe { fill: #f0a08c; }
+.guide-ink { fill: var(--sumi); }
+.guide-hand { fill: var(--gofun); stroke: var(--sumi); stroke-width: 2.2; stroke-linejoin: round; }
+.guide-key { fill: var(--gofun); }
+.guide-key-name, .guide-button-name, .guide-banner-name { fill: var(--sumi); font: 700 12px var(--gothic); text-anchor: middle; }
+.guide-button-name { font: 700 17px var(--mincho); }
+.guide-pole { fill: none; stroke: #2b1620; stroke-width: 2.4; }
+.guide-banner { fill: var(--gofun); }
+.guide-banner-name { font: 700 15px var(--mincho); }
+.guide-drawing .mon { color: var(--gofun); }
+
+.guide-bubble { position: absolute; left: 7%; top: 17%; width: 43%; height: 56%; display: grid; place-items: center; border: 1px solid var(--kin-line); border-radius: 4px; background: var(--gofun); color: var(--sumi); }
+.guide-bubble::after { content: ''; position: absolute; right: -6px; top: 34%; width: 10px; height: 10px; border: solid var(--kin-line); border-width: 1px 1px 0 0; background: var(--gofun); transform: rotate(45deg); }
+.guide-bubble .mon { width: 74%; height: 84%; }
+.guide-lord { position: absolute; left: 77%; top: 5%; height: 235%; max-width: none; transform: translateX(-50%); }
+.guide-picture .triad { width: min(92cqw, 80cqh); margin: 7cqh auto 0; }
+.guide-picture .triad > span { border-width: 2px; }
+.guide-picture .troops { --files: 4; --flag: 8.2cqw; position: absolute; top: 14%; }
+.guide-picture .troops--mine { left: 6%; }
+.guide-picture .troops--lord { right: 9%; }
+.guide-special { --mon-ground: var(--urushi); position: absolute; top: 14%; left: 9%; width: 40%; display: grid; justify-items: center; color: var(--kin-light); font: 700 19cqh/1.2 var(--mincho); }
+.guide-special + .guide-special { left: 51%; }
+.guide-special .mon { height: 47cqh; }
+.guide-picture .moon { position: absolute; left: 54%; top: 14%; width: 36%; }
+.guide-picture--night .moon { --moon: #6f3a3d; }
+.guide-picture--signal .moon { --moon: var(--enji); left: 50%; top: 12%; width: 42%; }
+.guide-word { position: absolute; left: 12%; top: 11%; writing-mode: vertical-rl; color: var(--kin-light); font: 700 33cqh/1.1 var(--mincho); letter-spacing: .04em; }
+.guide-picture--signal .guide-word { color: var(--enji); font-size: 21cqh; }
+.guide-time { position: absolute; inset: 14% 0 auto; text-align: center; color: var(--sumi); font: 700 31cqh/1 var(--mincho); }
+.guide-time small { margin-left: .15em; font-size: max(.875rem, .5em); }
+
+.guide-rules { margin-top: 18px; border-top: 1px solid #d9c79f; }
+.guide-rules summary { width: fit-content; min-height: 44px; display: flex; align-items: center; gap: 8px; color: var(--enji-deep); font-weight: 700; list-style: none; }
+.guide-rules summary::-webkit-details-marker { display: none; }
+.guide-rules summary::before { content: ''; border: 5px solid transparent; border-left: 8px solid currentColor; border-right: 0; transition: transform .15s; }
+.guide-rules[open] summary::before { transform: rotate(90deg); }
+.guide-rules ul { display: grid; gap: 6px; padding: 2px 0 6px 1.25em; }
+.guide-rules li { font-size: 1rem; line-height: 1.8; overflow-wrap: anywhere; }
+
+@container guide (max-width: 300px) {
+  .guide-step { grid-template-columns: 92px minmax(0, 1fr); column-gap: 12px; }
+}
+/* 横に長い画面。高さがあれば絵を横に並べ、低ければ2列にして、一度に見える手順を増やす。 */
+@media (min-height: 701px) {
+  @container guide (min-width: 760px) {
+    .guide-steps { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 22px; }
+    .guide-step { grid-template: auto auto 1fr / minmax(0, 1fr); gap: 4px; }
+    .guide-picture { grid-row: 1; margin-bottom: 6px; }
+  }
+}
+@media (max-height: 700px) {
+  @container guide (min-width: 760px) {
+    .guide-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 28px; }
+  }
+}

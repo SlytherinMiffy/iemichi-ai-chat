@@ -1,0 +1,16 @@
+{
+  "short_name": "いえみちAIチャット",
+  "name": "いえみちAIチャット",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "crest.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ],
+  "start_url": ".",
+  "display": "standalone",
+  "theme_color": "#10181f",
+  "background_color": "#151e25"
+}

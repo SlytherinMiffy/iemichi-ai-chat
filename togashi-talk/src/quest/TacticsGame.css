@@ -1,0 +1,307 @@
+/* 金地に川が流れる合戦の絵図。川をはさんで二つの陣が向き合う。
+   絵図の中の大きさは、すべて絵図の幅と高さ（cqw・cqh）から決める。 */
+.tactics {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template: minmax(236px, 1fr) auto / minmax(0, 1fr);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  border: 2px solid var(--kin-line);
+}
+.tactics-field { container: field / size; overflow: hidden; background: var(--kin) url('../assets/quest/kinpaku.svg'); }
+.tactics-ground {
+  --token: min(33cqh, 12cqw, 190px);
+  --flag: min(3.9cqh, 1.5cqw, 27px);
+  /* 川岸の形。画像を待たずに描けるように、多角形で持つ。 */
+  --bank: polygon(37.5% 0%, 33.9% 5.5%, 29.8% 10.4%, 25.5% 15%, 21.6% 19.7%, 18.3% 24.6%, 16.2% 30.1%, 15.5% 36.4%, 16.6% 42.8%, 18.8% 48.6%, 21.5% 54.1%, 23.8% 59.5%, 25% 65%, 24.3% 70.8%, 21% 77.3%, 18.5% 80.6%, 15.8% 83.8%, 12.9% 86.8%, 10.1% 89.8%, 7.2% 92.9%, 4.5% 96.3%, 2% 100%, 99% 100%, 96.2% 95.6%, 93% 91.7%, 89.8% 88%, 86.5% 84.4%, 83.6% 80.7%, 81.2% 76.5%, 79.5% 71.8%, 79% 66.8%, 79.8% 62%, 81.2% 57%, 82.9% 51.9%, 84.2% 46.5%, 84.5% 40.6%, 83.5% 34.1%, 81.2% 28.6%, 78.2% 23.8%, 74.9% 19.2%, 71.6% 14.8%, 68.9% 10.3%, 67.2% 5.5%, 67% 0%);
+  position: relative;
+  height: 100%;
+  display: grid;
+  grid-template: minmax(0, 1fr) / auto minmax(0, 1fr) clamp(240px, 35cqw, 540px) minmax(0, 1fr);
+}
+.tactics-title { grid-area: 1 / 1; align-self: start; margin: 6cqh 0 0 26px; font-size: clamp(1.05rem, 4.9cqh, 1.7rem); }
+
+/* 両軍の旗は同じ高さにそろえ、残りの数を見比べられるようにする。 */
+.camp { position: relative; min-width: 0; display: grid; align-content: end; gap: 2.4cqh; padding: 3cqh 16px 7cqh 24px; }
+.camp--mine { grid-area: 1 / 2; justify-content: center; }
+.camp-label { display: grid; gap: 1px; }
+.camp-name { font-size: clamp(.9rem, 3.7cqh, 1.1rem); font-weight: 700; line-height: 1.5; overflow-wrap: anywhere; }
+.camp-hp { font: 700 1rem/1.2 var(--mincho); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.camp-hp small { font: 700 .875rem/1 var(--gothic); }
+.camp-hp strong { color: var(--ai-mid); font-size: clamp(1.6rem, 8.6cqh, 2.9rem); line-height: 1; }
+.camp--mine .camp-hp strong { color: var(--enji); }
+
+/* 旗一本が体力1。減った分だけ、端から倒れる。 */
+.troops { display: grid; grid-template-columns: repeat(var(--files, 6), var(--flag)); gap: calc(var(--flag) * .36) calc(var(--flag) * .25); }
+.troops i {
+  aspect-ratio: 20 / 38;
+  background:
+    linear-gradient(var(--sumi) 0 0) left / 10% 100% no-repeat,
+    radial-gradient(closest-side, var(--dot) 88%, transparent) 66% 27% / 38% 20% no-repeat,
+    linear-gradient(var(--cloth) 0 0) right 5% / 86% 52% no-repeat,
+    linear-gradient(var(--hem) 0 0) right 3% / 90% 57% no-repeat;
+  transform-origin: 5% 100%;
+  transition: transform .34s cubic-bezier(.5, 0, .9, .6), opacity .34s;
+  transition-delay: calc(var(--order) * 26ms + 260ms);
+}
+.troops--mine { --cloth: var(--enji); --hem: var(--enji-deep); --dot: var(--kin-light); }
+.troops--lord { --cloth: var(--gofun); --hem: var(--ai-mid); --dot: var(--ai-mid); }
+.troops i.is-down { opacity: .3; transform: rotate(74deg); }
+
+.camp--lord { grid-area: 1 / 4; isolation: isolate; padding-left: 12px; padding-right: clamp(108px, 14cqw, 222px); }
+.camp--lord > img { position: absolute; z-index: -1; top: 4cqh; right: 5.8cqw; height: min(114cqh, 42cqw); max-width: none; transform: translateX(50%); pointer-events: none; }
+.lord-hint {
+  position: relative;
+  justify-self: start;
+  max-width: 16em;
+  margin-right: -18px;
+  padding: 1.5cqh 12px;
+  border: 1px solid var(--kin-line);
+  border-radius: 3px;
+  background: var(--gofun);
+  font-size: clamp(.9rem, 3.6cqh, 1.05rem);
+  font-weight: 500;
+  line-height: 1.6;
+  text-wrap: balance;
+}
+.lord-hint::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: -6px;
+  width: 10px;
+  height: 10px;
+  border: solid var(--kin-line);
+  border-width: 1px 1px 0 0;
+  background: var(--gofun);
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.river { grid-area: 1 / 3; position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 1cqh; padding: 3.8cqh 0 4.4cqh; }
+.river::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--ai) url('../assets/quest/ryusui.svg') center / 560px;
+  clip-path: var(--bank);
+}
+.tactics-turn { padding: 0 .7em; border-radius: 1em; background: var(--ai); color: var(--kin-light); font: 700 clamp(.94rem, 4.4cqh, 1.4rem)/1.4 var(--mincho); letter-spacing: .08em; }
+.tokens { display: flex; gap: 22px; }
+.token { position: relative; display: grid; justify-items: center; gap: 1.6cqh; }
+.token-face {
+  width: var(--token);
+  height: var(--token);
+  display: grid;
+  place-items: center;
+  border: 2px dashed var(--kin-light);
+  border-radius: 50%;
+  background: #16344fe6;
+  color: var(--kin-light);
+  font-size: clamp(.875rem, calc(var(--token) * .125), 1.1rem);
+  font-weight: 700;
+}
+.token--lord .token-face { border: 3px solid var(--gofun); background: var(--ai-mid); color: var(--gofun); font: 700 calc(var(--token) * .42)/1 var(--mincho); }
+.token.is-open .token-face { border: 4px solid #d06a7f; background: var(--gofun); color: var(--sumi); }
+.token--lord.is-open .token-face { border-color: #7ba3c4; }
+.token.is-open { transform: translateX(19px); animation: charge-right .4s cubic-bezier(.7, 0, .84, .3); }
+.token--lord.is-open { transform: translateX(-19px); animation-name: charge-left; }
+.token.is-lost .token-face { animation: yield .3s .4s ease-out both; }
+.token-change { height: 1em; color: var(--kin-light); text-shadow: 0 0 5px var(--ai), 0 0 5px var(--ai), 0 0 5px var(--ai), 0 0 8px var(--ai); font: 700 clamp(1.4rem, 8.2cqh, 2.8rem)/1 var(--mincho); font-variant-numeric: tabular-nums; }
+.tactics-log {
+  width: max-content;
+  max-width: min(112%, 440px);
+  padding: 1.5cqh 16px;
+  border: 1px solid var(--kin-line);
+  border-radius: 3px;
+  background: var(--gofun);
+  font-size: clamp(.9rem, 3.7cqh, 1.08rem);
+  font-weight: 500;
+  line-height: 1.6;
+  text-align: center;
+  text-wrap: balance;
+}
+@keyframes charge-right { from { transform: translateX(-64%); } 72% { transform: translateX(30px); } to { transform: translateX(19px); } }
+@keyframes charge-left { from { transform: translateX(64%); } 72% { transform: translateX(-30px); } to { transform: translateX(-19px); } }
+@keyframes yield { to { opacity: .58; transform: rotate(-13deg) scale(.9); } }
+
+@container field (max-width: 1040px) {
+  .tactics-title { position: absolute; width: 1px; height: 1px; padding: 0; margin: 0; overflow: hidden; clip-path: inset(50%); }
+  .camp--mine { padding-left: 16px; }
+  .tactics-log { max-width: 100%; }
+}
+
+/* 幅の狭い絵図では、川を横に流し、上に家通、下に自分の陣を置く。 */
+@container field (max-width: 760px) {
+  .tactics-ground {
+    --token: min(22cqw, 23cqh, 140px);
+    --flag: min(3.1cqw, 3.4cqh, 26px);
+    --files: 15;
+    --bank: polygon(0% 37.5%, 5.5% 33.9%, 10.4% 29.8%, 15% 25.5%, 19.7% 21.6%, 24.6% 18.3%, 30.1% 16.2%, 36.4% 15.5%, 42.8% 16.6%, 48.6% 18.8%, 54.1% 21.5%, 59.5% 23.8%, 65% 25%, 70.8% 24.3%, 77.3% 21%, 80.6% 18.5%, 83.8% 15.8%, 86.8% 12.9%, 89.8% 10.1%, 92.9% 7.2%, 96.3% 4.5%, 100% 2%, 100% 80.5%, 96.1% 81.7%, 92.3% 82.4%, 88.4% 82.5%, 84.4% 82.3%, 80.4% 81.6%, 76.2% 80.7%, 71.8% 79.5%, 67.3% 79%, 62.5% 79.8%, 57.6% 81.2%, 52.3% 82.9%, 46.7% 84.2%, 40.6% 84.5%, 34.1% 83.5%, 28.6% 81.2%, 23.8% 78.2%, 19.2% 74.9%, 14.8% 71.6%, 10.3% 68.9%, 5.5% 67.2%, 0% 67%);
+    grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+  }
+  .troops { gap: calc(var(--flag) * .3) calc(var(--flag) * .22); }
+  .camp { gap: 1.5cqh; }
+  .camp-label { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; }
+  .camp-name { max-width: 100%; font-size: clamp(.875rem, 3.6cqh, 1.05rem); }
+  .camp-hp strong { font-size: clamp(1.3rem, 7cqh, 2.4rem); }
+  .camp--lord { grid-area: 1 / 1; align-content: start; padding: 2cqh min(25cqw, 30cqh) 0 12px; }
+  .camp--lord > img { top: 1cqh; right: min(13cqw, 16cqh); height: 63cqh; }
+  .camp--lord .lord-hint { order: 1; margin-right: -10px; padding: .8cqh 9px; font-size: clamp(.875rem, 3.4cqh, 1rem); }
+  .camp--lord .troops { order: 2; }
+  .river { grid-area: 2 / 1; justify-content: center; gap: max(1.8cqh, 5px); padding: 0 12px; }
+  .river::before { inset: -3cqh 0; }
+  .tactics-turn { position: absolute; left: 8px; top: 50%; margin-top: -1.2cqh; translate: 0 -50%; padding: 0 .5em; font-size: clamp(.875rem, min(3.5cqh, 3.9cqw), 1.1rem); letter-spacing: .02em; }
+  .token-change { position: absolute; bottom: -2px; height: auto; padding: 2px 9px; border-radius: 1em; background: var(--sumi); font-size: clamp(1rem, 5.6cqh, 1.7rem); text-shadow: none; }
+  .token-change:empty { display: none; }
+  .tactics-log { max-width: 100%; padding: .7cqh 10px; font-size: clamp(.875rem, min(3.4cqh, 3.8cqw), 1rem); }
+  .camp--mine { grid-area: 3 / 1; grid-template-columns: auto minmax(0, 1fr); align-items: end; justify-content: stretch; padding: 0 12px 2.6cqh; }
+  .camp--mine .troops { grid-row: 1; }
+  .camp--mine .camp-label { min-width: 0; flex-flow: column; align-items: flex-end; text-align: right; }
+  /* 長い名前は「の陣営」を残して、1行に収まる所まで見せる。 */
+  .camp--mine .camp-name { display: flex; align-items: baseline; min-width: 0; font-size: clamp(.875rem, 3.2cqh, 1rem); line-height: 1.35; white-space: nowrap; }
+  .camp-name bdi { overflow: hidden; text-overflow: ellipsis; }
+}
+
+/* 低い絵図では、旗を一列に並べて、出した手が見える場所を空ける。 */
+@container field (max-width: 760px) and (max-height: 272px) {
+  .tactics-ground { --files: 30; --flag: min(1.85cqw, 8px); }
+  .camp--mine { grid-template-columns: minmax(0, 1fr); gap: .8cqh; }
+  .camp--mine .troops { grid-row: 2; }
+  .camp--mine .camp-label { flex-flow: row; align-items: baseline; text-align: left; white-space: nowrap; }
+  .river { gap: 4px; }
+  .token-more { display: none; }
+}
+/* いちばん小さい画面では、減った数は駒に出ているので、文は前半だけを見せる。 */
+@container field (max-width: 340px) and (max-height: 272px) {
+  .tactics-log .phrase + .phrase { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+
+/* 漆の盆に並べた手札 */
+.tactics-hand {
+  position: relative;
+  display: flex;
+  gap: 14px;
+  min-height: clamp(0px, 23vh, 212px);
+  padding: clamp(9px, 1.9vh, 18px) clamp(12px, 2vw, 26px) clamp(14px, 2.7vh, 24px);
+  border-top: 3px solid var(--kin);
+  background: var(--urushi);
+}
+.unit-cards { flex: 3 1 0; min-width: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.unit-card {
+  container: card / inline-size;
+  min-width: 0;
+  display: grid;
+  grid-template: 'mon name' auto 'mon odds' auto / clamp(38px, 6vw, 88px) auto;
+  justify-content: center;
+  align-content: center;
+  align-items: center;
+  gap: 2px clamp(8px, 1.4vw, 18px);
+  padding: 6px 8px;
+  border: 1px solid var(--kin-line);
+  border-radius: 4px;
+  background: var(--gofun);
+  color: var(--sumi);
+  text-align: left;
+  box-shadow: 0 5px 0 #120b0e;
+  transition: transform .12s, box-shadow .12s;
+}
+.unit-card .mon { grid-area: mon; }
+.unit-name { grid-area: name; font: 700 clamp(1.2rem, 3vh, 1.75rem)/1.25 var(--mincho); }
+.unit-odds { grid-area: odds; display: grid; font-size: clamp(.875rem, 1.8vh, 1rem); font-weight: 700; line-height: 1.7; white-space: nowrap; }
+.unit-odds b { font-variant-numeric: tabular-nums; font-size: 1.1em; }
+.unit-odds .is-win b { color: var(--enji); }
+.unit-odds .is-loss b { color: var(--ai-mid); }
+/* 「弓に強い」が入らない幅では、○と×で表す。 */
+@container card (max-width: 103px) {
+  .odds-word { display: none; }
+  .unit-odds .is-win::before { content: '○'; color: var(--enji); }
+  .unit-odds .is-loss::before { content: '×'; color: var(--ai-mid); }
+}
+.unit-card:hover:not([aria-disabled='true']) { transform: translateY(-4px); box-shadow: 0 9px 0 #120b0e; }
+.unit-card:active:not([aria-disabled='true']) { transform: translateY(4px); box-shadow: 0 1px 0 #120b0e; }
+.special-cards { flex: 1 1 0; min-width: 0; display: grid; gap: 10px; }
+.special-card {
+  --mon-ground: var(--urushi);
+  min-width: 0;
+  min-height: 48px;
+  display: grid;
+  grid-template-columns: clamp(26px, 3vw, 40px) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(6px, .8vw, 12px);
+  padding: 3px clamp(8px, 1.1vw, 16px);
+  border: 1px solid var(--kin);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--kin-light);
+  text-align: left;
+  line-height: 1.45;
+}
+.special-card .mon { height: clamp(26px, 3vw, 40px); }
+.special-card strong { font-size: 1rem; }
+.special-card small { font-size: .875rem; font-weight: 700; white-space: nowrap; }
+.special-note { display: block; font-size: .875rem; }
+.special-card:hover:not(:disabled, [aria-disabled='true']) { background: #f3dda21f; }
+.special-card:disabled { border: 1px dashed #a98f58; color: #bda677; }
+.special-card:disabled .mon { opacity: .6; }
+.app-viewport .tactics-hand button[aria-disabled='true'] { cursor: default; }
+.tactics-hand[data-busy] .unit-card, .tactics-hand[data-busy] .special-card { opacity: .72; }
+
+.tactics-result { flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px clamp(20px, 4vw, 56px); color: var(--gofun); }
+.tactics-result h3 { color: var(--kin-light); font: 700 clamp(1.7rem, 4.6vw, 3.4rem)/1.2 var(--mincho); letter-spacing: .1em; }
+main.quest .tactics-result h3:focus { outline: none; box-shadow: none; }
+.tactics-result p { font-size: 1rem; line-height: 1.8; }
+.tactics-facts { display: flex; flex-wrap: wrap; gap: 0 1.2em; color: var(--kin-light); font-size: .9rem; font-weight: 700; }
+
+@media (max-width: 960px) {
+  .tactics-hand { gap: 11px; min-height: 0; padding: 8px 9px max(11px, env(safe-area-inset-bottom)); }
+  .tactics-hand:not(.tactics-result) { flex-direction: column; }
+  .unit-cards { flex: none; gap: 8px; }
+  .unit-card { grid-template: 'mon name' auto 'odds odds' auto / clamp(30px, 7vw, 52px) auto; gap: 0 5px; padding: 6px 2px 5px; }
+  .unit-name { font-size: clamp(1.1rem, 3vw, 1.5rem); }
+  .unit-odds { font-size: clamp(.875rem, 2vw, .95rem); }
+  .special-cards { flex: none; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .special-card { min-height: 46px; padding-block: 1px; }
+  .special-card strong { font-size: .95rem; }
+  .tactics:has(.tactics-result) { grid-template-rows: minmax(180px, 1fr) auto; }
+  .tactics-result { gap: 7px 16px; padding: 8px 14px max(11px, env(safe-area-inset-bottom)); }
+  .tactics-result h3 { font-size: clamp(1.3rem, 6vw, 2.6rem); letter-spacing: .04em; }
+  .tactics-result p { flex: 1 1 120px; font-size: .9rem; line-height: 1.6; }
+  .tactics-result .quest-buttons { flex-wrap: nowrap; }
+  .tactics-result .game-btn { min-height: 44px; padding-inline: 12px; font-size: .9rem; }
+}
+
+@media (max-width: 420px) {
+  .unit-cards { gap: 6px; }
+  .unit-card { padding-inline: 0; }
+  .unit-odds { letter-spacing: -.03em; }
+}
+
+@media (max-width: 345px) {
+  .tactics { grid-template-rows: minmax(230px, 1fr) auto; }
+  .tactics-hand { gap: 8px; padding-block: 6px 9px; }
+  .special-card { grid-template-columns: minmax(0, 1fr); text-align: center; }
+  .special-card .mon { display: none; }
+  .tactics-result { row-gap: 5px; }
+  .tactics-result p { font-size: .875rem; }
+  .tactics-result .game-btn { padding-inline: 9px; font-size: .875rem; }
+}
+
+/* 横向きのスマホでは、左に絵図、右に手札を置く。 */
+@media (max-height: 480px) and (min-width: 561px) {
+  .tactics, .tactics:has(.tactics-result) { grid-template: minmax(0, 1fr) / minmax(0, 1fr) clamp(300px, 44%, 400px); }
+  .tactics-hand, .tactics-hand:not(.tactics-result) { flex-direction: column; gap: 9px; min-height: 0; padding: 8px 9px 11px; overflow-y: auto; border-top: 0; border-left: 3px solid var(--kin); }
+  .unit-cards { flex: 1.5 1 auto; gap: 7px; }
+  .unit-card { grid-template: 'mon' auto 'name' auto 'odds' auto / auto; justify-items: center; gap: 0; padding: 4px 0; }
+  .unit-card .mon { width: 34px; height: 32px; }
+  .unit-name { font-size: 1.05rem; line-height: 1.2; }
+  .unit-odds { font-size: .875rem; line-height: 1.55; }
+  .special-cards { flex: 1 1 auto; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .special-card { grid-template-columns: 24px minmax(0, 1fr); gap: 5px; min-height: 46px; padding: 1px 6px; }
+  .special-card strong { font-size: .92rem; }
+  .tactics-result { flex-wrap: nowrap; align-items: stretch; justify-content: safe center; }
+  .tactics-result h3 { font-size: 1.6rem; }
+  .tactics-result p { flex: none; font-size: .9rem; line-height: 1.55; }
+  .tactics-result .game-btn { min-height: 44px; padding-inline: 10px; font-size: .9rem; }
+}

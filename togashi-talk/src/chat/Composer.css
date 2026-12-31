@@ -1,0 +1,62 @@
+.talk-composer { grid-column: 1 / -1; justify-self: center; width: min(100%, 920px); min-width: 0; }
+
+.question-box { display: flex; align-items: flex-end; gap: 6px; padding: 4px; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; }
+.question-box:focus-within { border-color: #d1af72; box-shadow: 0 0 0 3px #d1af7280; }
+/* 裏に敷いた同じ文が高さを決める。5行を超えたら、中で送る。 */
+.question-field { flex: 1; min-width: 0; display: grid; }
+.question-field::after { content: attr(data-value) ' '; visibility: hidden; white-space: pre-wrap; overflow-wrap: anywhere; }
+.question-field::after, .question-field textarea { grid-area: 1 / 1; min-width: 0; max-height: 142px; padding: 9px 8px; font: 500 1.0625rem/1.5 var(--gothic); }
+.question-field textarea { width: 100%; border: 0; resize: none; background: transparent; color: var(--ink); overflow-y: auto; }
+.question-field textarea:focus-visible { outline: none; }
+.question-field textarea::placeholder { color: var(--muted-ink); opacity: 1; }
+
+.send-question { flex: none; min-width: 78px; min-height: 44px; padding: 0 13px; border: 1px solid var(--accent); border-radius: var(--control-radius); background: var(--accent); color: #fffdf7; font-size: 1rem; font-weight: 700; white-space: nowrap; }
+.send-question:hover { background: var(--accent-deep); }
+.send-question span { padding-left: 3px; }
+.send-question[data-stop] { border-color: var(--muted-ink); background: transparent; color: var(--ink); }
+.send-question[data-stop]:hover { background: var(--linen); }
+
+.composer-note { display: flex; justify-content: space-between; gap: 10px; margin-top: 5px; color: var(--shell-muted); font-size: .875rem; line-height: 1.5; }
+.composer-note span { word-break: auto-phrase; text-wrap: balance; }
+.composer-count { flex: none; color: #f1cf96; }
+.composer-alert { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin-bottom: 8px; padding: 8px 12px; border-left: 4px solid #e39a77; background: #552e2c; color: var(--shell-text); font-size: 1rem; line-height: 1.6; }
+.composer-alert p { flex: 1 1 14em; }
+.study-chat-state { margin-bottom: 5px; color: var(--shell-text); font-size: .82rem; line-height: 1.5; }
+
+/* 返事を待つ間は、入力欄の位置が動かないように場所だけ残す。 */
+.suggestion-list { display: flex; flex-wrap: wrap; align-content: flex-end; gap: 8px; min-height: 96px; margin-bottom: 8px; }
+.is-portrait-expanded .suggestion-list { justify-content: center; min-height: 44px; }
+/* 低い画面では会話を広く見せる。 */
+@media (min-width: 701px) and (max-height: 700px) {
+  .suggestion-list { min-height: 44px; }
+  .suggestion-list button:nth-child(n + 3) { display: none; }
+}
+@media (min-width: 701px) and (max-height: 480px) {
+  .suggestion-list button:nth-child(n + 2) { display: none; }
+  .is-portrait-expanded .suggestion-list button:nth-child(2) { display: block; }
+}
+.suggestion-list[data-resting] { visibility: hidden; }
+.suggestion-list button { flex: none; min-height: 44px; padding: 0 14px; border: 1px solid #5b6d74; border-radius: var(--control-radius); background: #22303a; color: var(--shell-text); font-size: 1rem; font-weight: 500; white-space: nowrap; }
+.suggestion-list button:hover { border-color: #d4af71; background: #2e3f4a; }
+
+@media (max-width: 700px) {
+  .question-field::after, .question-field textarea { padding-inline: 6px; }
+}
+/* スマホでは、指で横に送れる1列にする。上下の余白は、選んだときの枠が切れないように取る。 */
+@media (max-width: 700px) {
+  .suggestion-list, .is-portrait-expanded .suggestion-list { flex-wrap: nowrap; justify-content: flex-start; min-height: 0; margin: -5px -8px 3px; padding: 5px 8px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .suggestion-list::-webkit-scrollbar { display: none; }
+}
+@media (max-width: 360px) {
+  .question-field textarea::placeholder { font-size: .94rem; }
+}
+/* 文字を入力するキーボードが出ている間は質問の例をしまい、それでも低い画面では、会話と入力欄だけにする。 */
+@media (max-width: 700px) {
+  .talk-viewport:is([data-keyboard], [data-short-viewport]) .suggestion-list,
+  .talk-viewport[data-short-viewport] .composer-note { display: none; }
+}
+/* 横向きのスマホで入力しているときも同じ。 */
+.talk-viewport[data-keyboard][data-short-viewport] :is(.suggestion-list, .composer-note) { display: none; }
+@media (max-height: 300px) {
+  .suggestion-list, .composer-note { display: none; }
+}
