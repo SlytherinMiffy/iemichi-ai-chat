@@ -1,56 +1,153 @@
 # いえみちAIチャット
 
-富樫家通との対話を通じて地域の歴史を学ぶWebアプリの公開用ソースです。Reactで会話とふりがなを表示し、PythonサーバーがSQLiteの資料検索とSarashinaへの問い合わせを担当します。
+石川県野々市市にゆかりのある武将、富樫家通（とがし いえみち）と会話ができるWebアプリです。
 
-## このリポジトリに含むもの
+若い世代にも富樫家のことを楽しみながら知ってもらいたいと思い、大学の授業でチームを組んで制作しました。
 
-- `togashi-talk/` に画面、配信サーバー、ランキング、知略タクティクス、刹那の居合勝負があります。
-- `Togashi-LLM/` に資料の登録・検索、回答生成、出典確認の処理があります。
-- `examples/demo.json` は検索の動作確認用に創作した架空の展示室の案内です。歴史資料は同梱していません。
+授業で制作したアプリには、RAGという仕組みを取り入れています。例えば「家通のお父さんはどんな人？」と質問すると、あらかじめ登録した資料から家通の父親に関する記述を探し、その内容をもとに家通が回答します。回答の下にある「調べた本や資料を見る」から、どの資料のどの部分を参考にしたのかも確認できます。
 
-実際の書籍・Web資料・OCR本文、画像、索引、資料に固有の引用文照合ルール、授業の検証記録は公開版の対象外です。元の実験環境と同じ回答は再現できません。人物の立ち絵やモデルは同梱せず、代わりに図案を表示します。専用音声と3Dゲーム「加賀の陣」も既定で無効です。
+## GitHubで公開しているものについて
 
-## 資料検索だけを試す
+**著作権や素材の再配布条件の関係で、実際にアプリで使用しているデータの一部はGitHubにpushしていません。**
 
-WindowsのPowerShell 7で、リポジトリのルートから実行します。動作確認環境はPython 3.13、Node.js 24です。SQLiteのFTS5が必要です。
+- RAGで使用した書籍やWebサイトの資料、そこから読み取った文章、検索用のデータベース
+- 富樫家通の立ち絵、2.5D・3Dモデル、テクスチャなどの画像
+- 家通の声を再現するための音声データや音声合成モデル
+
+そのため、公開版では家通の代わりにマークが表示されます。家通の声での読み上げと、3Dゲーム「加賀の陣」も無効にしています。「知略タクティクス」と「刹那の居合勝負」は遊べます。
+
+資料検索の仕組みを試せるように、架空の展示室「星あかり文庫」の案内を[サンプル](examples/demo.json)として用意しました。富樫家に関する資料や、その資料の記述を照合する処理の一部は含めていないため、授業で使用したときと同じ回答は再現できません。
+
+## プロジェクトの始め方
+
+WindowsのPowerShell 7での手順です。動作確認にはPython 3.13とNode.js 24を使用しました。
+
+- **資料検索だけ試したい方**は、手順2まで進めてください。必要なのはPython（SQLiteのFTS5対応）のみです。
+- **家通とチャットしたい方**は、Pythonに加えてNode.jsとSarashinaのAPIキーを用意し、手順4まで進めてください。
+
+### 1. プロジェクトをダウンロードする
+
+GitHubの「Code」から「Download ZIP」を選択し、ダウンロードしたZIPファイルを展開してください。展開後、`README.md` と `prepare_demo.py` があるフォルダをPowerShell 7で開きます。
+
+Gitを使う場合は、以下のコマンドでもダウンロードできます。
+
+```powershell
+git clone https://github.com/SlytherinMiffy/iemichi-ai-chat.git
+cd iemichi-ai-chat
+```
+
+ここからは、すべて同じフォルダで実行してください。
+
+### 2. サンプルの資料を検索してみる（APIキー不要）
+
+まずは、資料を登録して検索用のデータベースを作成します。初回のみ実行してください。
 
 ```powershell
 python -B -X utf8 prepare_demo.py
+```
+
+次に、「星あかり文庫」で検索してみます。
+
+```powershell
 python -B -X utf8 .\Togashi-LLM\main.py find "星あかり文庫"
 ```
 
-最初のコマンドは、空の `Togashi-LLM/data/` にサンプルと索引を一度だけ作成します。すでに資料がある場合は上書きしません。2番目のコマンドで「青い風車」を含む案内が見つかれば、APIキーなしで検索できています。
+検索結果に以下の文章が表示されれば成功です。
 
-自分の資料を使う場合は、利用できる範囲を確認した文章を、サンプルと同じ項目で `Togashi-LLM/data/knowledge.jsonl` にUTF-8で保存します。各行にJSONオブジェクトを1件ずつ書き、idは重複させません。更新後は `python -B -X utf8 .\Togashi-LLM\main.py build` で索引を作り直してください。PDFやWeb資料の取り込みには `python -m pip install -r .\Togashi-LLM\requirements.txt` で追加のライブラリを用意します。
+> 星あかり文庫は、検索の動作を確認するための架空の展示室です。入口の合言葉は「青い風車」です。
 
-## チャットを起動する
+すでに `Togashi-LLM/data/` にファイルがある場合は、上書きを防ぐためにサンプルの作成が中止されます。以前サンプルを作成した方は、検索のコマンドから試してください。
 
-1. 上記の手順で検索データを用意します。
-2. `Togashi-LLM/env.local.example` を同じフォルダの `env.local` にコピーし、コピー先の `SARASHINA_API_KEY=` の右側に自分のキーを設定します。見本は空欄のままにしてください。
-3. 次のコマンドを実行し、[ローカルのチャット](http://127.0.0.1:8767/) を開きます。終了は Ctrl+C です。
+### 3. SarashinaのAPIキーを設定する
+
+以下のコマンドで設定ファイルの見本をコピーし、メモ帳で開きます。すでに `env.local` がある場合は、そのまま開きます。
 
 ```powershell
-Set-Location .\togashi-talk
-npm ci
+if (!(Test-Path .\Togashi-LLM\env.local)) {
+    Copy-Item .\Togashi-LLM\env.local.example .\Togashi-LLM\env.local
+}
+notepad .\Togashi-LLM\env.local
+```
+
+`SARASHINA_API_KEY=` の右側にご自身のAPIキーを貼り付けて保存してください。APIキーは1つあれば動作するので、2つ目以降は空欄のままで大丈夫です。
+
+> APIキーを書き込むのは `env.local` だけです。`env.local.example` はGitHubに公開されるので、空欄のままにしてください。
+
+### 4. アプリを起動する
+
+```powershell
 $env:TOGASHI_WEB_SEARCH = '0'
-.\start-rag.ps1 -NoVerification
+.\togashi-talk\start-rag.ps1 -NoVerification
 ```
 
-質問・履歴や検索結果の一部は回答生成のため外部AIサービスに送られます。上の設定では一般質問のWeb検索を無効にしています。外部サービスに送信できない資料や個人情報は入力しないでください。
+初回は必要なパッケージのインストールと画面のビルドを行うため、少し時間がかかります。PowerShellにURLが表示されたら、ブラウザで [http://127.0.0.1:8767/](http://127.0.0.1:8767/) を開いてください。
 
-## テスト
+ニックネームを入力し、「チャットを始める」を押すと家通と会話ができます。アプリを終了するときは、PowerShellで `Ctrl + C` を押してください。
 
-`togashi-talk/` で依存パッケージを用意してから実行します。
+> この手順ではWeb検索をオフにしています。回答を生成する際は、質問や会話履歴、検索した資料の一部がSarashinaに送信されます。個人情報や外部に送信できない資料は使用しないでください。
+
+### 2回目以降の起動方法
+
+画面のプログラムを変更していなければ、`README.md` があるフォルダで以下のコマンドを実行するだけで起動できます。
 
 ```powershell
-npm test -- --watchAll=false --runInBand
-python -B -X utf8 -m unittest discover -s server
-python -B -X utf8 -m unittest discover -s ../Togashi-LLM/tests
+$env:TOGASHI_WEB_SEARCH = '0'
+.\togashi-talk\start-rag.ps1 -NoVerification -SkipBuild
 ```
 
-## 公開前の確認
+画面を変更した場合は、手順4のコマンドでビルドし直してください。
 
-`.gitignore` は公開対象のソースと設定のみを許可します。追加したファイルが表示されないときは `git check-ignore -v -- ファイル名` でルールを確認してください。資料、APIキー、生成物を強制追加しないでください。
+## 自分の資料を使う場合
+
+ご自身で用意した資料を使う場合は、AIサービスへの送信も含め、利用できる範囲を事前に確認してください。
+
+[サンプル](examples/demo.json)と同じ項目を用意し、`Togashi-LLM/data/knowledge.jsonl` にUTF-8で保存してください。サンプルのJSONは読みやすいように改行していますが、`knowledge.jsonl` では**資料1件につき1行**で記載します。
+
+```json
+{"id":"demo-002","title":"星あかり文庫の開館日","kind":"利用案内","text":"星あかり文庫は毎週土曜日に開館します。","source_title":"動作確認用の架空の案内"}
+```
+
+資料ごとに異なる `id` を付け、追加・変更後に以下のコマンドで検索用のデータベースを更新します。
+
+```powershell
+python -B -X utf8 .\Togashi-LLM\main.py build
+```
+
+PDFやWebサイトから資料を取り込む場合は、以下のコマンドで必要なライブラリをインストールしてください。
+
+```powershell
+python -m pip install -r .\Togashi-LLM\requirements.txt
+```
+
+## プロジェクト構成
+
+| フォルダ | 内容 |
+| --- | --- |
+| [togashi-talk](togashi-talk/) | Reactで作成したチャット画面、ふりがな、ミニゲーム、ランキング、配信サーバー |
+| [Togashi-LLM](Togashi-LLM/) | Pythonで作成した資料の登録・検索、Sarashinaを使った回答の生成、出典の確認 |
+| [examples](examples/) | 資料検索を試すためのサンプル |
+
+## 開発する方へ
+
+<details>
+<summary>テストの実行方法</summary>
+
+手順4の初回ビルドが完了したら、以下のコマンドで画面、配信サーバー、回答生成・資料検索の順にテストできます。
+
+```powershell
+Push-Location .\togashi-talk
+npm.cmd test -- --watchAll=false --runInBand
+python -B -X utf8 -m unittest discover -s server
+python -B -X utf8 -m unittest discover -s ..\Togashi-LLM\tests
+Pop-Location
+```
+
+</details>
+
+<details>
+<summary>GitHubにpushする前に</summary>
+
+`.gitignore` で資料やAPIキーなどを除外しています。ファイルをステージングした後に、以下のコマンドでコミットする内容を確認してください。
 
 ```powershell
 git diff --cached --stat
@@ -58,4 +155,8 @@ python -B check_public.py
 git diff --cached
 ```
 
-リポジトリのルートで実行します。検査対象は次のコミットに入るファイルです。除外対象の混入、空欄以外のキー設定、秘密情報らしき文字列などを検出します。著作権や再配布の許可、過去のコミットは判定しません。コード内の引用、テストデータ、追加素材は差分でも確認してください。
+`check_public.py` は、除外対象のファイルやAPIキーらしき文字列などが含まれていないかを確認します。過去のコミットは検査しません。コードやテストに引用した文章、画像などを公開してよいかどうかは、別途確認してください。
+
+追加したファイルがGitに表示されない場合は、`git check-ignore -v -- ファイル名` で除外された理由を確認できます。
+
+</details>
